@@ -1,0 +1,114 @@
+<div style="max-width:600px;margin:auto;font-family:sans-serif;padding:15px;">
+<h2 style="text-align:center;">🌷 30年後が見えるやさしい家計簿</h2>
+<p style="text-align:center;font-size:14px;">今の数字を入れるだけで未来が見えます</p>
+
+<hr>
+
+<h3>■ 基本情報</h3>
+
+<label>現在年齢</label>
+<input type="number" id="age" style="width:100%;padding:8px;background:#FFF8CC;"><br><br>
+
+<label>現在貯金額（万円）</label>
+<input type="number" id="savings" style="width:100%;padding:8px;background:#FFF8CC;"><br><br>
+
+<label>毎月積立額（万円）</label>
+<input type="number" id="monthly" style="width:100%;padding:8px;background:#FFF8CC;"><br><br>
+
+<label>想定利回り（％）</label>
+<input type="number" id="rate" style="width:100%;padding:8px;background:#FFF8CC;"><br><br>
+
+<hr>
+
+<h3>■ 子ども（最大3人）</h3>
+
+<div id="children"></div>
+
+<button onclick="calculate()" style="width:100%;padding:12px;background:#7FB77E;color:white;border:none;border-radius:8px;">
+計算する
+</button>
+
+<hr>
+
+<h3>■ 結果</h3>
+<div style="background:#F3F3F3;padding:10px;border-radius:8px;">
+<p>教育費総額：<span id="educationTotal">0</span> 万円</p>
+<p>30年後資産：<span id="futureTotal">0</span> 万円</p>
+<p>教育費差引後：<span id="afterTotal">0</span> 万円</p>
+</div>
+
+<canvas id="chart" style="margin-top:20px;"></canvas>
+
+<p style="font-size:12px;text-align:center;margin-top:20px;">
+不足していても大丈夫。少しずつ整えれば未来は変わります🌷
+</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+const educationCost = {
+  public: 1000,
+  private: 2500
+};
+
+const childContainer = document.getElementById("children");
+
+for(let i=1;i<=3;i++){
+  childContainer.innerHTML += `
+  <h4>子ども${i}</h4>
+  <label>年齢</label>
+  <input type="number" id="childAge${i}" style="width:100%;padding:8px;background:#FFF8CC;"><br><br>
+  <label>進路</label>
+  <select id="childType${i}" style="width:100%;padding:8px;background:#FFF8CC;">
+    <option value="public">公立</option>
+    <option value="private">私立</option>
+  </select><br><br>
+  `;
+}
+
+function calculate(){
+  let savings = parseFloat(document.getElementById("savings").value) || 0;
+  let monthly = parseFloat(document.getElementById("monthly").value) || 0;
+  let rate = (parseFloat(document.getElementById("rate").value) || 0)/100;
+
+  let educationTotal = 0;
+
+  for(let i=1;i<=3;i++){
+    let age = document.getElementById("childAge"+i).value;
+    if(age){
+      let type = document.getElementById("childType"+i).value;
+      educationTotal += educationCost[type];
+    }
+  }
+
+  let years = 30;
+  let total = savings;
+
+  let dataPoints = [];
+
+  for(let i=0;i<=years;i++){
+    total = total * (1+rate) + (monthly*12);
+    dataPoints.push(total);
+  }
+
+  document.getElementById("educationTotal").innerText = educationTotal.toFixed(0);
+  document.getElementById("futureTotal").innerText = total.toFixed(0);
+  document.getElementById("afterTotal").innerText = (total-educationTotal).toFixed(0);
+
+  new Chart(document.getElementById("chart"), {
+    type: 'line',
+    data: {
+      labels: [...Array(years+1).keys()],
+      datasets: [{
+        data: dataPoints,
+        fill: false
+      }]
+    },
+    options: {
+      responsive:true,
+      plugins:{legend:{display:false}}
+    }
+  });
+}
+</script>
